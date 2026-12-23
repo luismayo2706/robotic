@@ -1,0 +1,259 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1419">
+<title>CyberLab MBot2 Pro — Entorno externo</title>
+<link rel="icon" type="image/png" href="icons/cyberlab_icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <div class="logo-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg>
+      </div>
+      <div>
+        <h1><span id="cfgLabNombre">CyberLab MBot2 Pro</span> <span class="sub" id="cfgLabSub">entorno externo · sin mBlock</span></h1>
+        <div class="meta-prof" id="cfgMetaProf">Prof. José Luis Mayo Galeana · Tecnologías y Robótica</div>
+        <div class="badge-prof" style="margin-top:8px;display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;font-size:11px;color:#d8e8f8;background:rgba(88,183,255,.08);border:1px solid rgba(88,183,255,.18);">Premium Control Suite &bull; USB primero &bull; WiFi/Serial</div>
+      </div>
+    </div>
+    <div class="estado-wrap">
+      <span class="pill" id="pillModo">WIFI / USB</span>
+      <span id="estadoConexion" class="estado">Sin conexión</span>
+    </div>
+  </header>
+
+  <section class="barra-conexion">
+    <div class="conexion-izq">
+      <label class="etiqueta inline" for="ipRobot">Robot</label>
+      <input id="ipRobot" type="text" placeholder="192.168.4.1 o cyberlab-mbot2.local" class="texto texto-ip">
+      <select id="listaRobots" class="selector selector-robots" title="Robots guardados">
+        <option value="">Robots…</option>
+      </select>
+    </div>
+    <div class="conexion-der">
+      <button id="btnSerie" class="btn btn-azul" title="Primera conexion recomendada">Conectar USB (recomendado)</button>
+      <button id="btnSerie" class="btn btn-azul" title="Primera conexion recomendada">Conectar USB (recomendado)</button>
+      <button id="btnDesconectar" class="btn btn-gris" disabled>Desconectar</button>
+    </div>
+  </section>
+  <div class="aviso-usb" role="note">
+    <img src="icons/plug-connected.svg" alt="" class="ico-inline" aria-hidden="true">
+    <strong>IMPORTANTE:</strong> Primero conecta el robot por <b>USB</b> (cable de datos) para la configuraci&oacute;n inicial. Luego ya podr&aacute;s usar WiFi.
+  </div>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab activa" data-tab="panel">Panel</button>
+    <button class="tab" data-tab="control">Control</button>
+    <button class="tab" data-tab="consola">Consola</button>
+    <button class="tab" data-tab="practicas">Prácticas</button>
+    <button class="tab" data-tab="config">Config y OTA</button>
+  </nav>
+
+  <main class="contenido">
+    <!-- PANEL -->
+    <section class="tab-panel activa" id="tab-panel">
+      <div class="rejilla">
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Telemetría en directo</h2><span class="badge" id="badgeTelemetria">EN ESPERA</span></div>
+          <div class="datos">
+            <div><span>Robot</span><strong id="tRobot">—</strong></div>
+            <div><span>Modo</span><strong id="tModo">—</strong></div>
+            <div><span>WiFi</span><strong id="tWifi">—</strong></div>
+            <div><span>IP</span><strong id="tIp">—</strong></div>
+            <div><span>Señal</span><strong id="tRssi">—</strong></div>
+            <div><span>Batería</span><strong id="tBateria">—</strong></div>
+            <div><span>Distancia</span><strong id="tDistancia">—</strong></div>
+            <div><span>Línea (ADC)</span><strong id="tLinea" class="mono">—</strong></div>
+          </div>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Gráfica de distancia</h2><span class="mini" id="graficaUltimo">—</span></div>
+          <canvas id="grafica" width="900" height="260"></canvas>
+          <p class="mini">Historial reciente del sensor ultrasónico (cm). Útil para prácticas de obstáculos y calibración.</p>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Acciones rápidas</h2></div>
+          <div class="fila-botones">
+            <button class="btn btn-verde" data-cmd="estado">Leer estado</button>
+            <button class="btn btn-gris" data-cmd="modo manual">Modo manual</button>
+            <button class="btn btn-rojo" data-cmd="parar">PARAR</button>
+            <button class="btn btn-azul" id="btnScanRapido">Escanear WiFi</button>
+          </div>
+          <p class="mini">Consejo: si el robot está en modo AP, conéctate a su WiFi y usa <span class="mono">192.168.4.1</span>.</p>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Estado de conexión</h2></div>
+          <div class="kv">
+            <div><span>Transporte</span><strong id="infoTransporte">—</strong></div>
+            <div><span>Endpoint</span><strong id="infoEndpoint">—</strong></div>
+            <div><span>Última respuesta</span><strong id="infoUltima">—</strong></div>
+          </div>
+          <p class="mini">WiFi usa la API REST del robot. USB usa Web Serial (Chrome/Edge). El mismo protocolo de comandos funciona en ambos.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- CONTROL -->
+    <section class="tab-panel" id="tab-control">
+      <div class="rejilla">
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Control de movimiento</h2><span class="mini">mantén pulsado avanzar/retroceder</span></div>
+          <label class="etiqueta" for="velocidad">Velocidad <span id="velValor">60</span></label>
+          <input id="velocidad" type="range" min="10" max="100" value="60" class="deslizante">
+          <div class="pad">
+            <div></div>
+            <button class="btn btn-verde" data-cmd="avanzar" data-mantener>▲ Avanzar</button>
+            <div></div>
+            <button class="btn btn-gris" data-cmd="girar izquierda">◀ Girar</button>
+            <button class="btn btn-rojo" data-cmd="parar">■ PARAR</button>
+            <button class="btn btn-gris" data-cmd="girar derecha">Girar ▶</button>
+            <div></div>
+            <button class="btn btn-gris" data-cmd="retroceder" data-mantener>▼ Retroceder</button>
+            <div></div>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Joystick táctil</h2><span class="mini">móvil/tablet</span></div>
+          <div class="joystick-wrap">
+            <div id="joystick" class="joystick" aria-label="Joystick de control">
+              <div class="joystick-ring"></div>
+              <div id="joystickKnob" class="joystick-knob"></div>
+            </div>
+            <div class="joystick-info">
+              <div class="kv">
+                <div><span>X</span><strong id="joyX">0</strong></div>
+                <div><span>Y</span><strong id="joyY">0</strong></div>
+                <div><span>Acción</span><strong id="joyAccion">parado</strong></div>
+              </div>
+              <p class="mini">Arrastra el control: arriba/abajo = avanzar/retroceder, lados = giro. Suelta para parar.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Modos / prácticas del firmware</h2></div>
+          <div class="fila-botones">
+            <button class="btn btn-chip" data-modo="manual">Manual</button>
+            <button class="btn btn-chip" data-modo="linea">Línea</button>
+            <button class="btn btn-chip" data-modo="obstaculos">Obstáculos</button>
+            <button class="btn btn-chip" data-modo="luz">Luz</button>
+            <button class="btn btn-chip" data-modo="melodia">Melodía</button>
+            <button class="btn btn-chip" data-modo="remoto">Remoto</button>
+          </div>
+          <h3>Actuadores rápidos</h3>
+          <div class="fila-botones">
+            <button class="btn btn-chip" data-cmd="led 255 0 0">LED rojo</button>
+            <button class="btn btn-chip" data-cmd="led 0 255 0">LED verde</button>
+            <button class="btn btn-chip" data-cmd="led 0 0 255">LED azul</button>
+            <button class="btn btn-chip" data-cmd="led 0 0 0">LED off</button>
+            <button class="btn btn-chip" id="btnMelodia">Tono 440Hz</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- CONSOLA -->
+    <section class="tab-panel" id="tab-consola">
+      <div class="rejilla rejilla-1">
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Consola de comandos</h2><button id="btnLimpiarConsola" class="btn btn-gris btn-sm">Limpiar</button></div>
+          <pre id="consola" class="consola" aria-live="polite"></pre>
+          <div class="fila">
+            <input id="comando" type="text" class="texto mono" placeholder="Escribe un comando y pulsa Enter (ayuda, estado, motor 1 80, parar...)">
+            <button id="btnEnviar" class="btn btn-verde">Enviar</button>
+          </div>
+          <div class="fila-botones mt8">
+            <button class="btn btn-chip" data-cmd="ayuda">ayuda</button>
+            <button class="btn btn-chip" data-cmd="estado">estado</button>
+            <button class="btn btn-chip" data-cmd="wifi scan">wifi scan</button>
+            <button class="btn btn-chip" data-cmd="parar">parar</button>
+            <button class="btn btn-chip" data-cmd="reiniciar">reiniciar</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- PRÁCTICAS -->
+    <section class="tab-panel" id="tab-practicas">
+      <div class="rejilla">
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Editor de prácticas</h2><span class="mini">inyecta comandos al robot</span></div>
+          <label class="etiqueta" for="plantilla">Plantilla</label>
+          <select id="plantilla" class="selector"></select>
+          <textarea id="editor" class="editor mono" rows="14" spellcheck="false"></textarea>
+          <div class="fila">
+            <button id="btnEjecutar" class="btn btn-verde">▶ Ejecutar en el robot</button>
+            <button id="btnDescargar" class="btn btn-gris">Descargar .txt</button>
+            <button id="btnCopiar" class="btn btn-gris">Copiar</button>
+          </div>
+          <p class="mini">Cada línea es un comando del firmware. Las líneas con <span class="mono">#</span> son comentarios. El alumnado puede editar, ejecutar y entregar el .txt.</p>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Guía rápida de aula</h2></div>
+          <ol class="guia">
+            <li>Conecta el robot (WiFi o USB).</li>
+            <li>Comprueba <span class="mono">estado</span> y telemetría.</li>
+            <li>Selecciona una plantilla y adáptala.</li>
+            <li>Pulsa <strong>Ejecutar</strong> (envía línea a línea).</li>
+            <li>Observa consola/telemetría y ajusta.</li>
+            <li>Descarga el <span class="mono">.txt</span> para entregarlo.</li>
+          </ol>
+          <h3>Prácticas incluidas (carpeta <span class="mono">practicas/</span>)</h3>
+          <ul class="guia">
+            <li>P1 — Primer contacto y consola</li>
+            <li>P2 — WiFi, Bluetooth y red</li>
+            <li>P3 — Motores y movimiento</li>
+            <li>P4 — Sensores y telemetría</li>
+            <li>P5 — Seguidor de línea y obstáculos</li>
+            <li>P6 — OTA y proyecto final</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- CONFIG / OTA -->
+    <section class="tab-panel" id="tab-config">
+      <div class="rejilla">
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Configuración WiFi / Bluetooth</h2></div>
+          <h3>WiFi del robot</h3>
+          <label class="etiqueta" for="cfgSsid">SSID</label>
+          <input id="cfgSsid" type="text" class="texto" placeholder="Nombre de la red WiFi">
+          <label class="etiqueta" for="cfgPass">Contraseña</label>
+          <input id="cfgPass" type="password" class="texto" placeholder="Contraseña WiFi">
+          <button id="btnWifiCfg" class="btn btn-azul btn-bloque">Guardar WiFi y reconectar</button>
+          <p class="mini">El robot reinicia y se conecta a la red indicada. Después conecta tu PC a esa misma red y usa la nueva IP.</p>
+          <h3>Bluetooth</h3>
+          <div class="fila">
+            <input id="cfgBt" type="text" class="texto" placeholder="Nombre Bluetooth (ej. Robot-Equipo1)">
+            <button id="btnBtCfg" class="btn btn-azul">Aplicar nombre BT</button>
+          </div>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-head"><h2>Actualizar firmware (OTA)</h2><span class="badge badge-warn">RED</span></div>
+          <p class="mini">1) En Arduino IDE: <strong>Sketch → Export Compiled Binary</strong>. 2) Selecciona el <span class="mono">.bin</span>. 3) Sube por WiFi.</p>
+          <input id="ficheroBin" type="file" accept=".bin" class="texto">
+          <button id="btnOta" class="btn btn-naranja btn-bloque">Subir firmware por OTA</button>
+          <div class="progreso-fondo"><div id="progresoOta" class="progreso"></div></div>
+          <p class="mini" id="otaEstado">Sin actualización en curso.</p>
+          <h3>Respaldo</h3>
+          <p class="mini">Si la OTA falla, flashea por USB. La configuración (WiFi/BT/nombre) se conserva en NVS.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="cfgFooter">CyberLab MBot2 Pro — Prof. José Luis Mayo Galeana · Tecnologías y Robótica</span>
+    <span class="mini"> · firmware propio ESP32/CyberPi · sin mBlock</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

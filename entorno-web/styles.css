@@ -1,0 +1,222 @@
+/* CyberLab MBot2 Pro - Identidad visual premium (elegante/innovadora) */
+:root{
+  --bg:#070c14;
+  --bg2:#0b1320;
+  --panel:#111b2a;
+  --panel2:#162235;
+  --line:#24344a;
+  --line2:#35506f;
+  --text:#eef4fa;
+  --muted:#95a9bf;
+  --accent:#2ee6a6;
+  --accent2:#58b7ff;
+  --gold:#f2c46d;
+  --danger:#ff6f7d;
+  --shadow:0 14px 36px rgba(0,0,0,.30);
+  --r:16px;
+  --t:180ms cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 520px at 8% -10%, rgba(46,230,166,.12), transparent 60%),
+    radial-gradient(900px 420px at 92% 0%, rgba(88,183,255,.12), transparent 60%),
+    linear-gradient(180deg,#070c14 0%, #0a121d 100%);
+  min-height:100vh;
+}
+.mono, .texto.mono, .editor.mono{font-family:"Consolas","Cascadia Mono",monospace}
+
+/* Cabecera premium */
+.cabecera{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:18px 22px;position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg, rgba(17,27,42,.96), rgba(10,17,28,.94));
+  border-bottom:1px solid rgba(88,183,255,.14);
+  backdrop-filter: blur(10px);
+}
+.marca{display:flex;align-items:center;gap:14px}
+.logo-icon{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg, #2ee6a6 0%, #7bf2cb 35%, #58b7ff 100%);
+  box-shadow:0 10px 28px rgba(46,230,166,.25);
+  border:1px solid rgba(255,255,255,.2);
+}
+.logo-icon svg{stroke:#08211a}
+.cabecera h1{margin:0;font-size:22px;font-weight:750;letter-spacing:.2px;line-height:1.2}
+.cabecera h1 .sub{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:#a9bed3;letter-spacing:.2px}
+.meta-prof{margin-top:5px;color:#9ab0c7;font-size:12px}
+.estado-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+  padding:7px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.6px;
+  color:#a9dcff;background:rgba(88,183,255,.08);border:1px solid rgba(88,183,255,.24);
+}
+.estado{
+  padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;
+  background:rgba(255,111,125,.10);color:#ffacb5;border:1px solid rgba(255,111,125,.28);
+  transition:all var(--t);
+}
+.estado.on{background:rgba(46,230,166,.10);color:#86f2cb;border-color:rgba(46,230,166,.32);box-shadow:0 0 0 3px rgba(46,230,166,.06)}
+
+/* Barra conexion */
+.barra-conexion{
+  margin:16px 20px 10px;padding:14px 16px;
+  display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;
+  background:linear-gradient(180deg, rgba(22,34,53,.92), rgba(15,24,38,.94));
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+}
+.conexion-izq{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.conexion-der{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.etiqueta{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.35px;text-transform:uppercase}
+.etiqueta.inline{margin-bottom:10px}
+.texto, select, .editor, textarea, input[type="text"], input[type="password"]{
+  background:#0c1522;color:var(--text);border:1px solid #2a3d56;border-radius:10px;
+  padding:11px 12px;font-size:14px;outline:none;transition:all var(--t);
+}
+.texto:focus, select:focus, .editor:focus, textarea:focus, input:focus{
+  border-color:#4b86b8;box-shadow:0 0 0 3px rgba(88,183,255,.10);
+}
+.texto-ip{min-width:280px}
+.selector{min-width:160px}
+.selector-robots{min-width:180px}
+
+/* Botones */
+.btn{
+  border:1px solid transparent;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:800;
+  cursor:pointer;transition:all var(--t);color:#08131f;letter-spacing:.2px;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-verde{background:linear-gradient(180deg,#57f0bf,#1fcf93);color:#062319}
+.btn-azul{background:linear-gradient(180deg,#84cbff,#4ea8f0);color:#061b2c}
+.btn-gris{background:#27364a;color:#dce9f7;border-color:#3a4f69}
+.btn-rojo{background:linear-gradient(180deg,#ff909a,#f06272);color:#2a0a10}
+.btn-naranja{background:linear-gradient(180deg,#ffcf7d,#f0ad45);color:#2a1a05}
+.btn-chip{background:#1a2739;color:#dceaf8;border:1px solid #334a65;padding:9px 12px}
+.btn-chip:hover{border-color:#5a85b2;background:#20324a}
+.btn-sm{padding:7px 10px;font-size:12px}
+.btn-bloque{width:100%;margin-top:10px}
+.mt8{margin-top:8px}
+
+/* Aviso USB */
+.aviso-usb{
+  margin:0 20px 10px;padding:12px 16px;border-radius:12px;
+  border:1px solid rgba(46,230,166,.35);
+  background:linear-gradient(90deg, rgba(46,230,166,.10), rgba(88,183,255,.05));
+  color:#d4efe6;font-size:13px;display:flex;align-items:center;gap:10px;
+}
+.aviso-usb strong{color:var(--accent)}
+.ico-inline{width:20px;height:20px;filter:invert(74%) sepia(52%) saturate(500%) hue-rotate(116deg) brightness(95%) contrast(92%);flex:0 0 auto}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap}
+.tab{
+  background:#141e2d;color:#a8bdd3;border:1px solid #2a3a51;border-radius:10px;
+  padding:10px 16px;cursor:pointer;font-weight:800;font-size:13px;transition:all var(--t);
+}
+.tab:hover{color:#edf6ff;border-color:#446487}
+.tab.activa{
+  color:#86f2cb;background:linear-gradient(180deg, rgba(46,230,166,.12), rgba(20,32,41,.9));
+  border-color:rgba(46,230,166,.42);box-shadow:inset 0 -2px 0 var(--accent);
+}
+.contenido{padding:0 20px 22px}
+.tab-panel{display:none}
+.tab-panel.activa{display:block}
+
+/* Layout */
+.rejilla{display:grid;gap:16px;grid-template-columns:1.1fr .9fr}
+.rejilla-1{grid-template-columns:1fr}
+@media (max-width:1100px){.rejilla{grid-template-columns:1fr}.texto-ip{min-width:180px}}
+.tarjeta{
+  background:linear-gradient(180deg, rgba(22,34,53,.96), rgba(14,22,35,.96));
+  border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);
+}
+.tarjeta-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.tarjeta h2{margin:0;font-size:16px;font-weight:750}
+.badge{
+  font-size:10px;font-weight:800;letter-spacing:.5px;color:#cde8ff;
+  background:rgba(88,183,255,.10);border:1px solid rgba(88,183,255,.24);
+  padding:5px 9px;border-radius:999px;text-transform:uppercase;
+}
+.badge-warn{color:#ffe2a3;background:rgba(242,196,109,.10);border-color:rgba(242,196,109,.25)}
+.mini{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.65}
+
+/* Datos telemetria */
+.datos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:1100px){.datos{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.datos{grid-template-columns:1fr}}
+.dato{
+  background:linear-gradient(180deg,#121d2c,#0f1825);
+  border:1px solid #22344a;border-radius:12px;padding:14px;min-width:0;
+}
+.dato-label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:800}
+.dato-valor{display:block;margin-top:8px;font-size:20px;color:#f4f9fd;font-family:"Consolas","Cascadia Mono",monospace;word-break:break-word}
+
+/* Key value */
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:Consolas,monospace;color:#dceaf8}
+
+/* Grafica */
+#grafica{
+  width:100%;max-width:100%;height:auto;display:block;border-radius:12px;
+  background:linear-gradient(180deg,#0a121c,#0d1520);border:1px solid #22344a;
+}
+
+/* Controles */
+.fila-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pad{margin:18px auto 8px;max-width:340px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pad-fila{display:flex;gap:10px;align-items:center;justify-content:center}
+.btn-pad{
+  min-width:100px;padding:14px 12px;border-radius:12px;border:1px solid #3a5472;
+  background:linear-gradient(180deg,#22344a,#182638);color:#f0f7ff;font-weight:800;cursor:pointer;transition:all var(--t);
+}
+.btn-pad:hover{border-color:#628db8;background:linear-gradient(180deg,#2a3f59,#1d2d43);transform:translateY(-1px)}
+.btn-parar{background:linear-gradient(180deg,#5e2230,#421821);border-color:#8f3f4f;color:#ffd9de}
+.btn-parar:hover{background:linear-gradient(180deg,#742a3a,#4d1c27)}
+.control-vel{margin-top:8px}
+.deslizante{width:100%;max-width:420px;accent-color:var(--accent)}
+
+/* Joystick */
+.joystick-wrap{margin-top:18px}
+.joystick{
+  width:220px;height:220px;border-radius:50%;margin:12px auto;position:relative;touch-action:none;
+  background:radial-gradient(circle at 35% 35%, #24354b, #111a28 70%);
+  border:2px solid #3e5b7e;box-shadow:inset 0 0 0 2px rgba(255,255,255,.02), 0 12px 30px rgba(0,0,0,.28);
+}
+.joystick-ring{position:absolute;inset:18px;border-radius:50%;border:1px dashed #436180}
+.joystick-knob{
+  position:absolute;left:50%;top:50%;width:72px;height:72px;margin-left:-36px;margin-top:-36px;border-radius:50%;
+  background:linear-gradient(180deg,#68dbb8,#2aa67e);border:2px solid #c6f7e6;box-shadow:0 8px 18px rgba(0,0,0,.35);
+}
+.joystick-info{display:flex;justify-content:space-around;color:var(--muted);font-size:12px;font-family:Consolas,monospace}
+
+/* Consola */
+.consola{
+  background:#090f18;color:#bde8d3;border:1px solid #22344a;border-radius:12px;
+  padding:14px;min-height:320px;max-height:440px;overflow:auto;
+  font-family:"Consolas","Cascadia Mono",monospace;font-size:12.5px;line-height:1.6;
+}
+.fila{display:flex;gap:8px}
+.fila .texto{flex:1;min-width:0}
+
+/* Formularios / practicas */
+.editor{
+  width:100%;min-height:340px;resize:vertical;background:#0b1420;color:#e6f0fa;
+  border:1px solid #2a3e58;border-radius:12px;padding:12px;line-height:1.55;
+}
+.guia{margin:0 0 0 18px;padding:0;color:#d8e7f5;line-height:1.8;font-size:13px}
+.guia li{margin-bottom:4px}
+
+/* OTA */
+.progreso-fondo{height:24px;background:#0b121d;border:1px solid #2a3d56;border-radius:999px;overflow:hidden;margin-top:12px}
+.progreso{height:100%;width:0%;background:linear-gradient(90deg,#1fcf93,#74ebc3);color:#062319;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;transition:width .25s}
+
+@media (max-width:700px){
+  .fila{flex-direction:column}
+  .conexion-der{width:100%}
+  .conexion-der .btn{flex:1}
+}
