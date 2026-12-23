@@ -225,6 +225,7 @@ class CyberLabApp(tk.Tk):
         hdr.pack(fill="x")
         tk.Label(hdr, text="Dashboard ejecutivo", bg=DARK_BG, fg=DARK_FG, font=SANS_H).pack(side="left")
         tk.Label(hdr, text="  |  Vision general de sesion y telemetria", bg=DARK_BG, fg=MUTED, font=SANS).pack(side="left")
+        ttk.Button(hdr, text="Ver arquitectura", command=self._open_architecture).pack(side="right", padx=(6,0))
         ttk.Button(hdr, text="Actualizar dashboard", command=self._refresh_dashboard).pack(side="right")
 
         kpi = tk.Frame(wrap, bg=DARK_BG)
@@ -272,6 +273,28 @@ class CyberLabApp(tk.Tk):
         var = tk.StringVar(value=value)
         tk.Label(card, textvariable=var, bg=DARK_PANEL2, fg=color, font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=10, pady=(0, 10))
         return var
+
+    def _open_architecture(self) -> None:
+        """Abre el diagrama de arquitectura del proyecto en el navegador."""
+        import webbrowser
+        candidates = [
+            Path(__file__).resolve().parent.parent / "assets" / "arquitectura.html",
+            Path.cwd() / "arquitectura.html",
+        ]
+        try:
+            import sys
+            if hasattr(sys, "_MEIPASS"):
+                candidates.insert(0, Path(sys._MEIPASS) / "assets" / "arquitectura.html")
+            if getattr(sys, "frozen", False):
+                candidates.insert(0, Path(sys.executable).resolve().parent / "arquitectura.html")
+        except Exception:
+            pass
+        for p in candidates:
+            if p.exists():
+                webbrowser.open(p.as_uri())
+                self._log(f"Diagrama de arquitectura abierto: {p}")
+                return
+        messagebox.showwarning("Arquitectura", "No se encontro arquitectura.html. Coloca el archivo junto al programa o en assets/.")
 
     def _refresh_dashboard(self) -> None:
         elapsed = int(time.time() - self._session_start)
