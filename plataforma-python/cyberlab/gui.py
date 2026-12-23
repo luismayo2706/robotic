@@ -177,6 +177,7 @@ class CyberLabApp(tk.Tk):
         ttk.Button(btns, text="Conectar WiFi", command=self.connect_wifi).pack(side="left", padx=3)
         ttk.Button(btns, text="Desconectar", style="Danger.TButton", command=self.disconnect).pack(side="left", padx=3)
         ttk.Button(btns, text="Actualizar estado", command=self.refresh_state).pack(side="left", padx=3)
+        ttk.Button(btns, text="Ver arquitectura", command=self._open_architecture).pack(side="left", padx=3)
         conn.grid_columnconfigure(4, weight=1)
 
         notice = tk.Frame(self, bg="#112a25", highlightbackground=ACCENT, highlightthickness=1)
