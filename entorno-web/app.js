@@ -553,12 +553,189 @@
     });
   }
 
+  // -------------------- Mando Xbox / Gamepad (Gamepad API) --------------------
+  let gpIndex = null;
+  let gpUltimoEnvio = 0;
+  let gpUltimaAccion = 'parar';
+  let gpActivo = false;
+  let gpLoopId = null;
+
+  function gpSetEstado(texto, ok) {
+    const el = document.getElementById('gpEstado');
+    if (!el) return;
+    el.textContent = texto;
+    el.style.color = ok ? '#7ee787' : '';
+    el.style.borderColor = ok ? 'rgba(46,230,166,.35)' : '';
+  }
+  function gpSet(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+
+  function leerGamepad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    if (gpIndex !== null && pads[gpIndex]) return pads[gpIndex];
+    // fallback: primer gamepad conectado
+    for (const p of pads) { if (p) { gpIndex = p.index; return p; } }
+    return null;
+  }
+
+  function gpBoton(gp, idx) {
+    const b = gp.buttons && gp.buttons[idx];
+    if (!b) return false;
+    return typeof b === 'object' ? !!b.pressed : !!b;
+  }
+  function gpEje(gp, idx) {
+    const v = gp.axes && gp.axes[idx];
+    return typeof v === 'number' ? v : 0;
+  }
+
+  function aplicarDeadzone(v, dz) {
+    if (Math.abs(v) < dz) return 0;
+    const s = v > 0 ? 1 : -1;
+    return s * ((Math.abs(v) - dz) / (1 - dz));
+  }
+
+  function procesarGamepad() {
+    gpLoopId = requestAnimationFrame(procesarGamepad);
+    const gp = leerGamepad();
+    if (!gp) {
+      gpActivo = false;
+      return;
+    }
+    gpSet('gpNombre', (gp.id || 'Gamepad').slice(0, 42));
+
+    // ejes: stick izquierdo
+    let x = aplicarDeadzone(gpEje(gp, 0), 0.22);
+    let y = aplicarDeadzone(gpEje(gp, 1), 0.22); // arriba suele ser -1
+    // D-pad (botones 12-15) como alternativa
+    const up = gpBoton(gp, 12);
+    const down = gpBoton(gp, 13);
+    const left = gpBoton(gp, 14);
+    const right = gpBoton(gp, 15);
+    if (up || down || left || right) {
+      x = (right ? 1 : 0) - (left ? 1 : 0);
+      y = (down ? 1 : 0) - (up ? 1 : 0); // down positivo => retroceder
+    }
+
+    // botones
+    const btnA = gpBoton(gp, 0); // parar
+    const btnB = gpBoton(gp, 1); // tono
+    const btnX = gpBoton(gp, 2); // LED azul
+    const btnY = gpBoton(gp, 3); // LED verde
+    const lb = gpBoton(gp, 4);
+    const rb = gpBoton(gp, 5);
+    const rt = typeof gp.buttons[7] === 'object' ? gp.buttons[7].value : (gpBoton(gp,7)?1:0);
+
+    // ajustes velocidad con LB/RB
+    if (rb || lb) {
+      const ahoraBtn = Date.now();
+      if (!procesarGamepad._lastBtn || (ahoraBtn - procesarGamepad._lastBtn) > 220) {
+        const v = Number(ui.velocidad.value);
+        const nuevo = Math.max(Number(ui.velocidad.min||10), Math.min(Number(ui.velocidad.max||100), v + (rb?5:-5)));
+        ui.velocidad.value = String(nuevo);
+        ui.velValor.textContent = String(nuevo);
+        procesarGamepad._lastBtn = ahoraBtn;
+      }
+    }
+
+    const velBase = vel();
+    const velEff = Math.round(Math.min(100, velBase + (rt * 25)));
+    gpSet('gpStick', x.toFixed(2) + ' / ' + (-y).toFixed(2));
+
+    // acciones por boton (discretas)
+    const ahora = Date.now();
+    if (btnA) {
+      gpSet('gpAccion', 'PARAR (A)');
+      if (gpUltimaAccion !== 'parar' || (ahora - gpUltimoEnvio) > 300) {
+        gpUltimaAccion = 'parar'; gpUltimoEnvio = ahora; gpActivo = true;
+        enviarComando('parar');
+      }
+      return;
+    }
+    if (btnB && (!procesarGamepad._lastB || (ahora - procesarGamepad._lastB) > 500)) {
+      procesarGamepad._lastB = ahora; enviarComando('tono 660 180'); gpSet('gpAccion','tono (B)');
+      return;
+    }
+    if (btnX && (!procesarGamepad._lastX || (ahora - procesarGamepad._lastX) > 500)) {
+      procesarGamepad._lastX = ahora; enviarComando('led 0 0 255'); gpSet('gpAccion','LED azul (X)');
+      return;
+    }
+    if (btnY && (!procesarGamepad._lastY || (ahora - procesarGamepad._lastY) > 500)) {
+      procesarGamepad._lastY = ahora; enviarComando('led 0 255 0'); gpSet('gpAccion','LED verde (Y)');
+      return;
+    }
+
+    // movimiento por stick/dpad (y: -1 arriba = avanzar)
+    let accion = 'parado';
+    let cmd = 'parar';
+    const ny = -y; // arriba positivo
+    const nx = x;
+    const zona = 0.18;
+    if (Math.abs(nx) < zona && Math.abs(ny) < zona) {
+      accion = 'parado'; cmd = 'parar';
+    } else if (Math.abs(ny) >= Math.abs(nx)) {
+      const v = Math.max(20, Math.round(Math.abs(ny) * velEff));
+      if (ny > 0) { accion = 'avanzar ' + v; cmd = 'avanzar ' + v; }
+      else { accion = 'retroceder ' + v; cmd = 'retroceder ' + v; }
+    } else {
+      const v = Math.max(20, Math.round(Math.abs(nx) * velEff));
+      if (nx > 0) { accion = 'girar derecha ' + v; cmd = 'girar derecha ' + v; }
+      else { accion = 'girar izquierda ' + v; cmd = 'girar izquierda ' + v; }
+    }
+    gpSet('gpAccion', accion);
+
+    if (cmd === 'parar') {
+      if (gpActivo && gpUltimaAccion !== 'parar') {
+        gpUltimaAccion = 'parar'; gpUltimoEnvio = ahora; gpActivo = false;
+        enviarComando('parar');
+      }
+      return;
+    }
+
+    if (cmd !== gpUltimaAccion || (ahora - gpUltimoEnvio) > 220) {
+      const cambio = cmd !== gpUltimaAccion;
+      gpUltimaAccion = cmd;
+      gpUltimoEnvio = ahora;
+      gpActivo = true;
+      enviarComando(cmd, { silencioso: !cambio });
+    }
+  }
+
+  function iniciarGamepad() {
+    if (!('getGamepads' in navigator)) {
+      gpSetEstado('NO SOPORTADO', false);
+      gpSet('gpNombre', 'Navegador sin Gamepad API');
+      return;
+    }
+    window.addEventListener('gamepadconnected', (e) => {
+      gpIndex = e.gamepad.index;
+      gpSetEstado('CONECTADO', true);
+      gpSet('gpNombre', (e.gamepad.id || 'Mando').slice(0, 42));
+      log('Mando detectado: ' + e.gamepad.id);
+      if (!gpLoopId) gpLoopId = requestAnimationFrame(procesarGamepad);
+    });
+    window.addEventListener('gamepaddisconnected', (e) => {
+      if (gpIndex === e.gamepad.index) gpIndex = null;
+      gpSetEstado('DESCONECTADO', false);
+      gpSet('gpNombre', '--');
+      gpSet('gpAccion', 'parado');
+      gpSet('gpStick', '0 / 0');
+      if (gpActivo) { gpActivo = false; gpUltimaAccion = 'parar'; enviarComando('parar'); }
+      log('Mando desconectado.');
+    });
+    // si ya hay uno conectado
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of pads) {
+      if (p) { gpIndex = p.index; gpSetEstado('CONECTADO', true); gpSet('gpNombre', (p.id||'Mando').slice(0,42)); break; }
+    }
+    if (!gpLoopId) gpLoopId = requestAnimationFrame(procesarGamepad);
+  }
+
   // -------------------- Init --------------------
   function iniciar() {
     aplicarConfig();
     prepararTabs();
     prepararControles();
     prepararJoystick();
+    iniciarGamepad();
     prepararConsola();
     prepararEditor();
     prepararConfig();
